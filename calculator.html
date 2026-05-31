@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>계산기</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 30% 20%, #0d3320 0%, #061a0e 60%, #010a04 100%);
+      font-family: 'Segoe UI', sans-serif;
+      perspective: 1000px;
+    }
+
+    .scene {
+      transform: rotateX(8deg) rotateY(-4deg);
+    }
+
+    .calculator {
+      width: 320px;
+      background: linear-gradient(145deg, #2a2a4a 0%, #1a1a30 50%, #111125 100%);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow:
+        0 2px 0 #3a3a6a,
+        0 4px 0 #2a2a50,
+        0 6px 0 #1a1a3a,
+        0 8px 0 #0d0d25,
+        0 10px 0 #080818,
+        0 12px 30px rgba(0,0,0,0.8),
+        0 30px 80px rgba(0,0,0,0.6),
+        inset 0 1px 0 rgba(255,255,255,0.08),
+        inset 0 -1px 0 rgba(0,0,0,0.4);
+      border-top: 1px solid rgba(255,255,255,0.1);
+      border-left: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .display {
+      background: linear-gradient(160deg, #0a2440 0%, #051830 100%);
+      border-radius: 14px;
+      padding: 20px 16px 14px;
+      margin-bottom: 22px;
+      text-align: right;
+      box-shadow:
+        inset 0 4px 12px rgba(0,0,0,0.6),
+        inset 0 1px 0 rgba(0,0,0,0.8),
+        0 1px 0 rgba(255,255,255,0.06),
+        0 -2px 8px rgba(80,120,255,0.1);
+      border: 1px solid rgba(0,0,0,0.5);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .display::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(100,160,255,0.3), transparent);
+    }
+
+    .display .expression {
+      color: #5a7fa0;
+      font-size: 13px;
+      min-height: 18px;
+      margin-bottom: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      letter-spacing: 0.5px;
+    }
+
+    .display .result {
+      color: #c8e0ff;
+      font-size: 38px;
+      font-weight: 200;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-shadow: 0 0 20px rgba(100,160,255,0.4), 0 2px 4px rgba(0,0,0,0.8);
+      letter-spacing: -1px;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      font-size: 17px;
+      height: 62px;
+      cursor: pointer;
+      font-weight: 600;
+      position: relative;
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+      letter-spacing: 0.3px;
+      outline: none;
+    }
+
+    button::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    button:hover { transform: translateY(-2px); }
+
+    button:active {
+      transform: translateY(3px) !important;
+      transition: transform 0.05s ease, box-shadow 0.05s ease;
+    }
+
+    /* 숫자 버튼 */
+    .btn-num {
+      background: linear-gradient(145deg, #2e3a52 0%, #1e2a3e 100%);
+      color: #d0dff0;
+      box-shadow:
+        0 5px 0 #0e1825,
+        0 6px 12px rgba(0,0,0,0.5),
+        inset 0 1px 0 rgba(255,255,255,0.1);
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .btn-num:hover {
+      box-shadow: 0 7px 0 #0e1825, 0 8px 16px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.12);
+    }
+    .btn-num:active {
+      box-shadow: 0 1px 0 #0e1825, 0 2px 6px rgba(0,0,0,0.4), inset 0 2px 4px rgba(0,0,0,0.3) !important;
+    }
+
+    /* 연산자 버튼 */
+    .btn-op {
+      background: linear-gradient(145deg, #6a3db8 0%, #4a2590 100%);
+      color: #e8d8ff;
+      box-shadow:
+        0 5px 0 #280d60,
+        0 6px 12px rgba(80,0,180,0.4),
+        inset 0 1px 0 rgba(255,255,255,0.15);
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    .btn-op:hover {
+      box-shadow: 0 7px 0 #280d60, 0 8px 20px rgba(100,0,220,0.5), inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+    .btn-op:active {
+      box-shadow: 0 1px 0 #280d60, 0 2px 8px rgba(80,0,180,0.3), inset 0 2px 4px rgba(0,0,0,0.3) !important;
+    }
+
+    /* = 버튼 */
+    .btn-eq {
+      background: linear-gradient(145deg, #ff5a75 0%, #cc1f40 100%);
+      color: #fff;
+      box-shadow:
+        0 5px 0 #7a0020,
+        0 6px 16px rgba(200,0,60,0.5),
+        inset 0 1px 0 rgba(255,255,255,0.2);
+      border-top: 1px solid rgba(255,255,255,0.15);
+    }
+    .btn-eq:hover {
+      box-shadow: 0 7px 0 #7a0020, 0 8px 24px rgba(200,0,60,0.6), inset 0 1px 0 rgba(255,255,255,0.25);
+    }
+    .btn-eq:active {
+      box-shadow: 0 1px 0 #7a0020, 0 2px 8px rgba(200,0,60,0.4), inset 0 2px 4px rgba(0,0,0,0.2) !important;
+    }
+
+    /* AC / 유틸 버튼 */
+    .btn-clear {
+      background: linear-gradient(145deg, #3a5880 0%, #243d60 100%);
+      color: #f0b84a;
+      box-shadow:
+        0 5px 0 #0f2040,
+        0 6px 12px rgba(0,30,80,0.5),
+        inset 0 1px 0 rgba(255,255,255,0.1);
+      border-top: 1px solid rgba(255,255,255,0.08);
+    }
+    .btn-clear:hover {
+      box-shadow: 0 7px 0 #0f2040, 0 8px 18px rgba(0,30,80,0.5), inset 0 1px 0 rgba(255,255,255,0.14);
+    }
+    .btn-clear:active {
+      box-shadow: 0 1px 0 #0f2040, 0 2px 6px rgba(0,30,80,0.4), inset 0 2px 4px rgba(0,0,0,0.3) !important;
+    }
+
+    .btn-zero { grid-column: span 2; }
+  </style>
+</head>
+<body>
+  <div class="scene">
+  <div class="calculator">
+    <div class="display">
+      <div class="expression" id="expression"></div>
+      <div class="result" id="result">0</div>
+    </div>
+    <div class="buttons">
+      <button class="btn-clear" onclick="clearAll()">AC</button>
+      <button class="btn-clear" onclick="toggleSign()">+/-</button>
+      <button class="btn-clear" onclick="percent()">%</button>
+      <button class="btn-op" onclick="inputOp('/')">÷</button>
+
+      <button class="btn-num" onclick="inputNum('7')">7</button>
+      <button class="btn-num" onclick="inputNum('8')">8</button>
+      <button class="btn-num" onclick="inputNum('9')">9</button>
+      <button class="btn-op" onclick="inputOp('*')">×</button>
+
+      <button class="btn-num" onclick="inputNum('4')">4</button>
+      <button class="btn-num" onclick="inputNum('5')">5</button>
+      <button class="btn-num" onclick="inputNum('6')">6</button>
+      <button class="btn-op" onclick="inputOp('-')">−</button>
+
+      <button class="btn-num" onclick="inputNum('1')">1</button>
+      <button class="btn-num" onclick="inputNum('2')">2</button>
+      <button class="btn-num" onclick="inputNum('3')">3</button>
+      <button class="btn-op" onclick="inputOp('+')">+</button>
+
+      <button class="btn-num btn-zero" onclick="inputNum('0')">0</button>
+      <button class="btn-num" onclick="inputDot()">.</button>
+      <button class="btn-eq" onclick="calculate()">=</button>
+    </div>
+  </div>
+  </div>
+
+  <script>
+    let current = '0';
+    let expression = '';
+    let operator = null;
+    let prev = null;
+    let justCalc = false;
+
+    const resultEl = document.getElementById('result');
+    const expressionEl = document.getElementById('expression');
+
+    function updateDisplay() {
+      resultEl.textContent = current.length > 12
+        ? parseFloat(current).toExponential(4)
+        : current;
+    }
+
+    function inputNum(n) {
+      if (justCalc) { current = n; expression = ''; justCalc = false; }
+      else current = current === '0' ? n : current + n;
+      updateDisplay();
+    }
+
+    function inputDot() {
+      if (justCalc) { current = '0.'; justCalc = false; }
+      else if (!current.includes('.')) current += '.';
+      updateDisplay();
+    }
+
+    function inputOp(op) {
+      justCalc = false;
+      if (prev !== null && operator) {
+        calculate(true);
+      }
+      prev = parseFloat(current);
+      operator = op;
+      const opSymbols = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+      expression = current + ' ' + opSymbols[op];
+      expressionEl.textContent = expression;
+      current = '0';
+    }
+
+    function calculate(chain = false) {
+      if (prev === null || !operator) return;
+      const a = prev;
+      const b = parseFloat(current);
+      const opSymbols = { '+': '+', '-': '−', '*': '×', '/': '÷' };
+      if (!chain) expressionEl.textContent = expression + ' ' + current + ' =';
+      let res;
+      switch (operator) {
+        case '+': res = a + b; break;
+        case '-': res = a - b; break;
+        case '*': res = a * b; break;
+        case '/': res = b === 0 ? 'Error' : a / b; break;
+      }
+      current = res === 'Error' ? 'Error' : String(parseFloat(res.toFixed(10)));
+      if (!chain) { prev = null; operator = null; justCalc = true; }
+      else prev = parseFloat(current);
+      updateDisplay();
+    }
+
+    function clearAll() {
+      current = '0'; expression = ''; operator = null; prev = null; justCalc = false;
+      expressionEl.textContent = '';
+      updateDisplay();
+    }
+
+    function toggleSign() {
+      if (current !== '0' && current !== 'Error')
+        current = current.startsWith('-') ? current.slice(1) : '-' + current;
+      updateDisplay();
+    }
+
+    function percent() {
+      if (current !== 'Error')
+        current = String(parseFloat(current) / 100);
+      updateDisplay();
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key >= '0' && e.key <= '9') inputNum(e.key);
+      else if (e.key === '.') inputDot();
+      else if (e.key === '+') inputOp('+');
+      else if (e.key === '-') inputOp('-');
+      else if (e.key === '*') inputOp('*');
+      else if (e.key === '/') { e.preventDefault(); inputOp('/'); }
+      else if (e.key === 'Enter' || e.key === '=') calculate();
+      else if (e.key === 'Escape') clearAll();
+      else if (e.key === 'Backspace') {
+        if (current.length > 1) current = current.slice(0, -1);
+        else current = '0';
+        updateDisplay();
+      }
+    });
+  </script>
+</body>
+</html>

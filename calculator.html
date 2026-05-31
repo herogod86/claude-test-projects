@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="3D 스타일 웹 계산기 — 키보드 단축키 지원">
   <title>계산기</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -315,7 +316,8 @@
       else if (e.key === 'Enter' || e.key === '=') calculate();
       else if (e.key === 'Escape') clearAll();
       else if (e.key === 'Backspace') {
-        if (current.length > 1) current = current.slice(0, -1);
+        if (current === 'Error') current = '0';
+        else if (current.length > 1) current = current.slice(0, -1);
         else current = '0';
         updateDisplay();
       }
